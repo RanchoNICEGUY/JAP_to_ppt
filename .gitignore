@@ -1,0 +1,17 @@
+# 本机生成的文件
+*.pptx
+*.ppt
+*.zip
+*.png
+*.webp
+*.csv
+*.tsv
+*.xlsx
+*.log
+.env
+.env.*
+.DS_Store
+__pycache__/
+node_modules/
+test-results/
+playwright-report/
