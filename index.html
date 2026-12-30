@@ -1,660 +1,106 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日语初级词汇 PPT生成器</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <style>
-        body {
-            font-family: Arial, "Microsoft YaHei", sans-serif;
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        h1 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 10px;
-        }
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-        }
-        .input-section {
-            margin-bottom: 30px;
-        }
-        textarea {
-            width: 100%;
-            height: 200px;
-            padding: 15px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            font-family: "Microsoft YaHei", Arial, sans-serif;
-            resize: vertical;
-            box-sizing: border-box;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #4CAF50;
-        }
-        .button-group {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin: 20px 0;
-        }
-        button {
-            padding: 12px 30px;
-            font-size: 16px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-        button:hover {
-            background-color: #45a049;
-        }
-        button:disabled {
-            background-color: #cccccc;
-            cursor: not-allowed;
-        }
-        .secondary-btn {
-            background-color: #2196F3;
-        }
-        .secondary-btn:hover {
-            background-color: #0b7dda;
-        }
-        .info {
-            background-color: #e3f2fd;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-            font-size: 14px;
-        }
-        .preview {
-            max-height: 300px;
-            overflow-y: auto;
-            border: 1px solid #ddd;
-            padding: 15px;
-            margin: 20px 0;
-            background-color: #fafafa;
-            border-radius: 5px;
-        }
-        .vocab-item {
-            padding: 8px;
-            margin: 5px 0;
-            font-size: 14px;
-            background: white;
-            border-radius: 3px;
-            border-left: 3px solid #4CAF50;
-        }
-        .count {
-            font-weight: bold;
-            color: #4CAF50;
-        }
-        label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: bold;
-            color: #333;
-        }
-        .example {
-            background-color: #fff3cd;
-            padding: 10px;
-            border-radius: 5px;
-            margin: 10px 0;
-            font-size: 13px;
-            border-left: 4px solid #ffc107;
-        }
-        .settings {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 20px 0;
-        }
-        .settings label {
-            display: inline-block;
-            margin-right: 20px;
-            font-weight: normal;
-        }
-        .settings input[type="number"] {
-            width: 80px;
-            padding: 5px;
-            border: 1px solid #ddd;
-            border-radius: 3px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>日语词汇课件 · 一词一页</title>
+  <link rel="stylesheet" href="workbook.css">
+  <script src="model.js" defer></script>
+  <script src="pptx.js" defer></script>
+  <script src="workbook.js" defer></script>
 </head>
 <body>
-    <div class="container">
-        <h1>日语初级词汇 PPT生成器</h1>
-        <p class="subtitle">可自定义输入词汇，一键生成PPT</p>
-        
-        <div class="input-section">
-            <label for="vocabInput">输入词汇（每行一个）：</label>
-            <div class="example">
-                <strong>格式示例：</strong><br>
-                プレゼント 礼物〔名〕<br>
-                きねんひん 記念品〔名〕<br>
-                こむぎこ 小麦粉〔名〕
-            </div>
-            <textarea id="vocabInput" placeholder="请在此输入词汇，每行一个..."></textarea>
-        </div>
-
-        <div class="settings">
-            <label>
-                课程编号：第 <input type="number" id="lessonNumber" min="1" value="1"> 课
-            </label>
-            <label>
-                字体大小：<input type="number" id="fontSize" min="20" max="80" value="36"> pt
-            </label>
-        </div>
-
-        <div class="button-group">
-            <button class="secondary-btn" onclick="loadDefault()">加载示例词汇</button>
-            <button onclick="generatePPT()">生成并下载PPT</button>
-        </div>
-        
-        <div class="preview" id="preview">
-            <p style="text-align: center; color: #999;">词汇预览将显示在这里...</p>
-        </div>
-        
-        <div class="info">
-            <h3>使用说明：</h3>
-            <ul>
-                <li>✅ 在上方文本框中输入词汇，每行一个</li>
-                <li>✅ 格式：假名 汉字〔词性〕（只保留假名和汉字部分）</li>
-                <li>✅ 可以调整课程编号和字体大小</li>
-                <li>✅ 点击"生成并下载PPT"即可下载文件</li>
-                <li>✅ 生成的PPT：16:9比例，纯白背景，文字居中上，每个词汇一页</li>
-                <li>✅ 文件名格式：日语初级词汇 第X课.pptx</li>
-            </ul>
-            <h3>注意：</h3>
-            <ul>
-                <li>❗️这个文件打开之后需要PowerPoint点击修复后才能打开</li>
-                <li>✅ 如果你需要变成OCR，可以发给AI</li>
-                <li>🦶提示词：识别一下文本，以文本格式发过来</li>
-            </ul>
-        </div>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="48" height="50" viewBox="0 0 48 50" fill="none" aria-hidden="true">
+        <rect x="7" y="3" width="38" height="42" rx="4" stroke="currentColor" stroke-width="2"/>
+        <rect x="2" y="8" width="38" height="40" rx="4" fill="currentColor"/>
+        <path d="M12 17H30V38H12Z M12 27H30" stroke="#fffdf7" stroke-width="2.6"/>
+      </svg>
+      <div><h1>日语词汇课件</h1><p>每行一个词，导出成一页幻灯片。</p></div>
     </div>
-
-    <script>
-        function base64ToUint8Array(base64) {
-            const sanitized = base64.replace(/\s+/g, '');
-            const binary = atob(sanitized);
-            const len = binary.length;
-            const bytes = new Uint8Array(len);
-            for (let i = 0; i < len; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return bytes;
-        }
-
-        const PRINTER_SETTINGS_BASE64 = `AgAAAAEAAACqGQAAPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCFET0NUWVBFIHBsaXN0IFBVQkxJQyAiLS8vQXBwbGUvL0RURCBQTElTVCAxLjAvL0VOIiAiaHR0cDovL3d3dy5hcHBsZS5jb20vRFREcy9Qcm9wZXJ0eUxpc3QtMS4wLmR0ZCI+CjxwbGlzdCB2ZXJzaW9uPSIxLjAiPgo8ZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1Ib3Jpem9udGFsUmVzPC9rZXk+Cgk8ZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuY3JlYXRvcjwva2V5PgoJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5pdGVtQXJyYXk8L2tleT4KCQk8YXJyYXk+CgkJCTxkaWN0PgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQuUGFnZUZvcm1hdC5QTUhvcml6b250YWxSZXM8L2tleT4KCQkJCTxyZWFsPjcyPC9yZWFsPgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJPC9kaWN0PgoJCTwvYXJyYXk+Cgk8L2RpY3Q+Cgk8a2V5PmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0LlBNT3JpZW50YXRpb248L2tleT4KCTxkaWN0PgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJPHN0cmluZz5jb20uYXBwbGUuam9idGlja2V0PC9zdHJpbmc+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCTxhcnJheT4KCQkJPGRpY3Q+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0LlBNT3JpZW50YXRpb248L2tleT4KCQkJCTxpbnRlZ2VyPjE8L2ludGVnZXI+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQk8L2RpY3Q+CgkJPC9hcnJheT4KCTwvZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1TY2FsaW5nPC9rZXk+Cgk8ZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuY3JlYXRvcjwva2V5PgoJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5pdGVtQXJyYXk8L2tleT4KCQk8YXJyYXk+CgkJCTxkaWN0PgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQuUGFnZUZvcm1hdC5QTVNjYWxpbmc8L2tleT4KCQkJCTxyZWFsPjE8L3JlYWw+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQk8L2RpY3Q+CgkJPC9hcnJheT4KCTwvZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1WZXJ0aWNhbFJlczwva2V5PgoJPGRpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJPGFycmF5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1WZXJ0aWNhbFJlczwva2V5PgoJCQkJPHJlYWw+NzI8L3JlYWw+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQk8L2RpY3Q+CgkJPC9hcnJheT4KCTwvZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1WZXJ0aWNhbFNjYWxpbmc8L2tleT4KCTxkaWN0PgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJPHN0cmluZz5jb20uYXBwbGUuam9idGlja2V0PC9zdHJpbmc+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCTxhcnJheT4KCQkJPGRpY3Q+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0LlBNVmVydGljYWxTY2FsaW5nPC9rZXk+CgkJCQk8cmVhbD4xPC9yZWFsPgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJPC9kaWN0PgoJCTwvYXJyYXk+Cgk8L2RpY3Q+Cgk8a2V5PmNvbS5hcHBsZS5wcmludC5zdWJUaWNrZXQucGFwZXJfaW5mb190aWNrZXQ8L2tleT4KCTxkaWN0PgoJCTxrZXk+UE1QUERQYXBlckNvZGVOYW1lPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJCTxhcnJheT4KCQkJCTxkaWN0PgoJCQkJCTxrZXk+UE1QUERQYXBlckNvZGVOYW1lPC9rZXk+CgkJCQkJPHN0cmluZz5MZXR0ZXI8L3N0cmluZz4KCQkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJCTwvZGljdD4KCQkJPC9hcnJheT4KCQk8L2RpY3Q+CgkJPGtleT5QTVBQRFRyYW5zbGF0aW9uU3RyaW5nUGFwZXJOYW1lPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJCTxhcnJheT4KCQkJCTxkaWN0PgoJCQkJCTxrZXk+UE1QUERUcmFuc2xhdGlvblN0cmluZ1BhcGVyTmFtZTwva2V5PgoJCQkJCTxzdHJpbmc+VVMgTGV0dGVyPC9zdHJpbmc+CgkJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJCQk8L2RpY3Q+CgkJCTwvYXJyYXk+CgkJPC9kaWN0PgoJCTxrZXk+UE1UaW9nYVBhcGVyTmFtZTwva2V5PgoJCTxkaWN0PgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuY3JlYXRvcjwva2V5PgoJCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCQk8YXJyYXk+CgkJCQk8ZGljdD4KCQkJCQk8a2V5PlBNVGlvZ2FQYXBlck5hbWU8L2tleT4KCQkJCQk8c3RyaW5nPm5hLWxldHRlcjwvc3RyaW5nPgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJPC9kaWN0PgoJCQk8L2FycmF5PgoJCTwvZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0LlBNQWRqdXN0ZWRQYWdlUmVjdDwva2V5PgoJCTxkaWN0PgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuY3JlYXRvcjwva2V5PgoJCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCQk8YXJyYXk+CgkJCQk8ZGljdD4KCQkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0LlBNQWRqdXN0ZWRQYWdlUmVjdDwva2V5PgoJCQkJCTxhcnJheT4KCQkJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJCQkJPHJlYWw+NzM0PC9yZWFsPgoJCQkJCQk8cmVhbD41NzY8L3JlYWw+CgkJCQkJPC9hcnJheT4KCQkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJCTwvZGljdD4KCQkJPC9hcnJheT4KCQk8L2RpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQuUGFnZUZvcm1hdC5QTUFkanVzdGVkUGFwZXJSZWN0PC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJCTxhcnJheT4KCQkJCTxkaWN0PgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhZ2VGb3JtYXQuUE1BZGp1c3RlZFBhcGVyUmVjdDwva2V5PgoJCQkJCTxhcnJheT4KCQkJCQkJPHJlYWw+LTE4PC9yZWFsPgoJCQkJCQk8cmVhbD4tMTg8L3JlYWw+CgkJCQkJCTxyZWFsPjc3NDwvcmVhbD4KCQkJCQkJPHJlYWw+NTk0PC9yZWFsPgoJCQkJCTwvYXJyYXk+CgkJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJCQk8L2RpY3Q+CgkJCTwvYXJyYXk+CgkJPC9kaWN0PgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhcGVySW5mby5QTVBhcGVyTmFtZTwva2V5PgoJCTxkaWN0PgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuY3JlYXRvcjwva2V5PgoJCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCQk8YXJyYXk+CgkJCQk8ZGljdD4KCQkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYXBlckluZm8uUE1QYXBlck5hbWU8L2tleT4KCQkJCQk8c3RyaW5nPm5hLWxldHRlcjwvc3RyaW5nPgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJPC9kaWN0PgoJCQk8L2FycmF5PgoJCTwvZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYXBlckluZm8uUE1VbmFkanVzdGVkUGFnZVJlY3Q8L2tleT4KCQk8ZGljdD4KCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQkJPHN0cmluZz5jb20uYXBwbGUuam9idGlja2V0PC9zdHJpbmc+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5pdGVtQXJyYXk8L2tleT4KCQkJPGFycmF5PgoJCQkJPGRpY3Q+CgkJCQkJPGtleT5jb20uYXBwbGUucHJpbnQuUGFwZXJJbmZvLlBNVW5hZGp1c3RlZFBhZ2VSZWN0PC9rZXk+CgkJCQkJPGFycmF5PgoJCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJCQk8cmVhbD43MzQ8L3JlYWw+CgkJCQkJCTxyZWFsPjU3NjwvcmVhbD4KCQkJCQk8L2FycmF5PgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJPC9kaWN0PgoJCQk8L2FycmF5PgoJCTwvZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYXBlckluZm8uUE1VbmFkanVzdGVkUGFwZXJSZWN0PC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJCTxhcnJheT4KCQkJCTxkaWN0PgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhcGVySW5mby5QTVVuYWRqdXN0ZWRQYXBlclJlY3Q8L2tleT4KCQkJCQk8YXJyYXk+CgkJCQkJCTxyZWFsPi0xODwvcmVhbD4KCQkJCQkJPHJlYWw+LTE4PC9yZWFsPgoJCQkJCQk8cmVhbD43NzQ8L3JlYWw+CgkJCQkJCTxyZWFsPjU5NDwvcmVhbD4KCQkJCQk8L2FycmF5PgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJPC9kaWN0PgoJCQk8L2FycmF5PgoJCTwvZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QYXBlckluZm8ucHBkLlBNUGFwZXJOYW1lPC9rZXk+CgkJPGRpY3Q+CgkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJCTxzdHJpbmc+Y29tLmFwcGxlLmpvYnRpY2tldDwvc3RyaW5nPgoJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJCTxhcnJheT4KCQkJCTxkaWN0PgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlBhcGVySW5mby5wcGQuUE1QYXBlck5hbWU8L2tleT4KCQkJCQk8c3RyaW5nPkxldHRlcjwvc3RyaW5nPgoJCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQkJPC9kaWN0PgoJCQk8L2FycmF5PgoJCTwvZGljdD4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuQVBJVmVyc2lvbjwva2V5PgoJCTxzdHJpbmc+MDAuMjA8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQudHlwZTwva2V5PgoJCTxzdHJpbmc+Y29tLmFwcGxlLnByaW50LlBhcGVySW5mb1RpY2tldDwvc3RyaW5nPgoJPC9kaWN0PgoJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LkFQSVZlcnNpb248L2tleT4KCTxzdHJpbmc+MDAuMjA8L3N0cmluZz4KCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC50eXBlPC9rZXk+Cgk8c3RyaW5nPmNvbS5hcHBsZS5wcmludC5QYWdlRm9ybWF0VGlja2V0PC9zdHJpbmc+CjwvZGljdD4KPC9wbGlzdD4KAgAAAPUKAAA8P3htbCB2ZXJzaW9uPSIxLjAiIGVuY29kaW5nPSJVVEYtOCI/Pgo8IURPQ1RZUEUgcGxpc3QgUFVCTElDICItLy9BcHBsZS8vRFREIFBMSVNUIDEuMC8vRU4iICJodHRwOi8vd3d3LmFwcGxlLmNvbS9EVERzL1Byb3BlcnR5TGlzdC0xLjAuZHRkIj4KPHBsaXN0IHZlcnNpb249IjEuMCI+CjxkaWN0PgoJPGtleT5jb20uYXBwbGUucHJpbnQuRG9jdW1lbnRUaWNrZXQuUE1TcG9vbEZvcm1hdDwva2V5PgoJPGRpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJPGFycmF5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LkRvY3VtZW50VGlja2V0LlBNU3Bvb2xGb3JtYXQ8L2tleT4KCQkJCTxzdHJpbmc+YXBwbGljYXRpb24vcGRmPC9zdHJpbmc+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQk8L2RpY3Q+CgkJPC9hcnJheT4KCTwvZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3MuUE1Db3BpZXM8L2tleT4KCTxkaWN0PgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJPHN0cmluZz5jb20uYXBwbGUuam9idGlja2V0PC9zdHJpbmc+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCTxhcnJheT4KCQkJPGRpY3Q+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QcmludFNldHRpbmdzLlBNQ29waWVzPC9rZXk+CgkJCQk8aW50ZWdlcj4xPC9pbnRlZ2VyPgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJPC9kaWN0PgoJCTwvYXJyYXk+Cgk8L2RpY3Q+Cgk8a2V5PmNvbS5hcHBsZS5wcmludC5QcmludFNldHRpbmdzLlBNQ29weUNvbGxhdGU8L2tleT4KCTxkaWN0PgoJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5jcmVhdG9yPC9rZXk+CgkJPHN0cmluZz5jb20uYXBwbGUuam9idGlja2V0PC9zdHJpbmc+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0Lml0ZW1BcnJheTwva2V5PgoJCTxhcnJheT4KCQkJPGRpY3Q+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC5QcmludFNldHRpbmdzLlBNQ29weUNvbGxhdGU8L2tleT4KCQkJCTx0cnVlLz4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJCTwvZGljdD4KCQk8L2FycmF5PgoJPC9kaWN0PgoJPGtleT5jb20uYXBwbGUucHJpbnQuUHJpbnRTZXR0aW5ncy5QTUZpcnN0UGFnZTwva2V5PgoJPGRpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJPGFycmF5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3MuUE1GaXJzdFBhZ2U8L2tleT4KCQkJCTxpbnRlZ2VyPjE8L2ludGVnZXI+CgkJCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuc3RhdGVGbGFnPC9rZXk+CgkJCQk8aW50ZWdlcj4wPC9pbnRlZ2VyPgoJCQk8L2RpY3Q+CgkJPC9hcnJheT4KCTwvZGljdD4KCTxrZXk+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3MuUE1MYXN0UGFnZTwva2V5PgoJPGRpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJPGFycmF5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3MuUE1MYXN0UGFnZTwva2V5PgoJCQkJPGludGVnZXI+MjE0NzQ4MzY0NzwvaW50ZWdlcj4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LnRpY2tldC5zdGF0ZUZsYWc8L2tleT4KCQkJCTxpbnRlZ2VyPjA8L2ludGVnZXI+CgkJCTwvZGljdD4KCQk8L2FycmF5PgoJPC9kaWN0PgoJPGtleT5jb20uYXBwbGUucHJpbnQuUHJpbnRTZXR0aW5ncy5QTVBhZ2VSYW5nZTwva2V5PgoJPGRpY3Q+CgkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LmNyZWF0b3I8L2tleT4KCQk8c3RyaW5nPmNvbS5hcHBsZS5qb2J0aWNrZXQ8L3N0cmluZz4KCQk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuaXRlbUFycmF5PC9rZXk+CgkJPGFycmF5PgoJCQk8ZGljdD4KCQkJCTxrZXk+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3MuUE1QYWdlUmFuZ2U8L2tleT4KCQkJCTxhcnJheT4KCQkJCQk8aW50ZWdlcj4xPC9pbnRlZ2VyPgoJCQkJCTxpbnRlZ2VyPjIxNDc0ODM2NDc8L2ludGVnZXI+CgkJCQk8L2FycmF5PgoJCQkJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnN0YXRlRmxhZzwva2V5PgoJCQkJPGludGVnZXI+MDwvaW50ZWdlcj4KCQkJPC9kaWN0PgoJCTwvYXJyYXk+Cgk8L2RpY3Q+Cgk8a2V5PmNvbS5hcHBsZS5wcmludC50aWNrZXQuQVBJVmVyc2lvbjwva2V5PgoJPHN0cmluZz4wMC4yMDwvc3RyaW5nPgoJPGtleT5jb20uYXBwbGUucHJpbnQudGlja2V0LnR5cGU8L2tleT4KCTxzdHJpbmc+Y29tLmFwcGxlLnByaW50LlByaW50U2V0dGluZ3NUaWNrZXQ8L3N0cmluZz4KPC9kaWN0Pgo8L3BsaXN0Pgo=`
-        const PRINTER_SETTINGS_BYTES = base64ToUint8Array(PRINTER_SETTINGS_BASE64);
-
-        const PRES_PROPS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentationPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
-<p:extLst>
-<p:ext uri="{E76CE94A-603C-4142-B9EB-6D1370010A27}">
-<p14:discardImageEditData xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="0"/>
-</p:ext>
-<p:ext uri="{D31A062A-798A-4329-ABDD-BBA856620510}">
-<p14:defaultImageDpi xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" val="0"/>
-</p:ext>
-</p:extLst>
-</p:presentationPr>`;
-
-        const VIEW_PROPS_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:viewPr xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" lastView="sldThumbnailView">
-<p:normalViewPr>
-<p:restoredLeft sz="15620"/>
-<p:restoredTop sz="94660"/>
-</p:normalViewPr>
-<p:slideViewPr>
-<p:cSldViewPr snapToGrid="0" snapToObjects="1">
-<p:cViewPr varScale="1">
-<p:scale>
-<a:sx n="124" d="100"/>
-<a:sy n="124" d="100"/>
-</p:scale>
-<p:origin x="-1512" y="-112"/>
-</p:cViewPr>
-<p:guideLst>
-<p:guide orient="horz" pos="2160"/>
-<p:guide pos="2880"/>
-</p:guideLst>
-</p:cSldViewPr>
-</p:slideViewPr>
-<p:notesTextViewPr>
-<p:cViewPr>
-<p:scale>
-<a:sx n="100" d="100"/>
-<a:sy n="100" d="100"/>
-</p:scale>
-<p:origin x="0" y="0"/>
-</p:cViewPr>
-</p:notesTextViewPr>
-<p:gridSpacing cx="76200" cy="76200"/>
-</p:viewPr>`;
-
-        const TABLE_STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`;
-
-        const defaultVocab = `プレゼント [名] 礼物
-チケット [名] 票
-パンフレット [名] 小册子
-きねんひん (記念品) [名] 纪念品
-スケジュールひょう (～表) [名] 日程表
-しゃしんしゅう (写真集) [名] 影集
-はな (花) [名] 花
-おかね (お金) [名] 钱
-ボールペン [名] 圆珠笔
-しゅくだい (宿題) [名] 作业
-こうくうびん (航空便) [名] 航空邮件
-そくたつ (速達) [名] 速递
-ファックス [名] 传真
-メール [名] 邮件
-でんわばんごう (電話番号) [名] 电话号码
-じゅうしょ (住所) [名] 住址
-なまえ (名前) [名] 姓名
-けん (件) [名] 事件
-しんぶんし (新聞紙) [名] 报纸
-かみひこうき (紙飛行機) [名] 纸折飞机
-チョコレート [名] 巧克力
-アイスクリーム [名] 冰激凌
-こむぎこ (小麦粉) [名] 面粉
-はし [名] 筷子
-スプーン [名] 勺子
-おにいさん (お兄さん) [名] 哥哥
-かんこくご (韓国語) [名] 韩语
-ゆうがた (夕方) [名] 傍晚
-ひるやすみ (昼休み) [名] 午休
-もらいます [動1] 拿到
-あいます (会います) [動1] 会面
-おくります (送ります) [動1] 寄
-つくります (作ります) [動1] 做
-ふとります (太ります) [動1] 胖
-だします (出します) [動1] 寄信
-とどきます (届きます) [動1] 收到
-かきます [動1] 画
-かします (貸します) [動1] 借出
-ならいます (習います) [動1] 学习
-あげます [動2] 给
-かけます [動2] 打电话
-かります (借ります) [動2] 借
-おしえます (教えます) [動2] 教
-もう [副] 已经
-さっき [副] 刚才
-たったいま (たった今) [副] 刚刚
-もういちど (もう一度) [副] 再一次
-まえに (前に) [副] 以前
-うそ (嘘) [名] 谎言`;
-
-        // 处理词汇：只处理有括号的行，格式转换为（假名）中文翻译 〔词性〕
-        function processVocab(text) {
-            const lines = text.split('\n').filter(line => line.trim());
-            const processed = [];
-            
-            lines.forEach(line => {
-                line = line.trim();
-                
-                // 检查是否包含括号 () 或 （）
-                const hasParentheses = line.includes('(') || line.includes('（');
-                
-                if (!hasParentheses) {
-                    // 没有括号，跳过这一行
-                    return;
-                }
-                
-                // 提取假名、括号内容、词性、中文翻译
-                // 格式：假名 (汉字) [词性] 中文翻译 或 假名 （汉字） 〔词性〕 中文翻译
-                
-                // 统一括号格式
-                line = line.replace(/\(/g, '（').replace(/\)/g, '）');
-                line = line.replace(/\[/g, '〔').replace(/\]/g, '〕');
-                
-                // 匹配模式：假名 （汉字） 〔词性〕 中文翻译
-                const match = line.match(/^(\S+)\s*（([^）]+)）\s*〔([^〕]+)〕\s*(.+)?$/);
-                
-                if (match) {
-                    const hiragana = match[1];      // 假名
-                    const kanji = match[2] ? match[2].trim() : '';         // 括号内容
-                    const partOfSpeech = match[3];  // 词性
-                    const chinese = match[4] ? match[4].trim() : '';  // 中文翻译
-                    
-                    // 优先使用括号内的内容（词汇原文），如果缺失再退回到中文翻译
-                    const displayText = kanji || chinese;
-                    if (displayText) {
-                        processed.push(`（${hiragana}）${displayText}`);
-                    }
-                }
-            });
-            
-            return processed;
-        }
-
-        function loadDefault() {
-            document.getElementById('vocabInput').value = defaultVocab;
-            updatePreview();
-        }
-
-        function updatePreview() {
-            const input = document.getElementById('vocabInput').value.trim();
-            const preview = document.getElementById('preview');
-            
-            if (!input) {
-                preview.innerHTML = '<p style="text-align: center; color: #999;">词汇预览将显示在这里...</p>';
-                return;
-            }
-
-            const vocabList = processVocab(input);
-            preview.innerHTML = `<p style="color: #666; margin-bottom: 10px;">共 <span class="count">${vocabList.length}</span> 个词汇</p>`;
-            
-            vocabList.forEach((line, index) => {
-                const div = document.createElement('div');
-                div.className = 'vocab-item';
-                div.textContent = `${index + 1}. ${line}`;
-                preview.appendChild(div);
-            });
-        }
-
-        // 监听输入变化
-        document.getElementById('vocabInput').addEventListener('input', updatePreview);
-
-        // 页面加载时显示默认词汇
-        window.onload = function() {
-            loadDefault();
-        };
-
-        function generatePPT() {
-            const input = document.getElementById('vocabInput').value.trim();
-            
-            if (!input) {
-                alert('请先输入词汇内容！');
-                return;
-            }
-
-            const vocabList = processVocab(input);
-            
-            if (vocabList.length === 0) {
-                alert('没有有效的词汇内容！');
-                return;
-            }
-
-            const lessonNumber = document.getElementById('lessonNumber').value;
-            const fontSize = document.getElementById('fontSize').value * 100; // 转换为EMU单位
-
-            const zip = new JSZip();
-            const isoDate = new Date().toISOString();
-
-            // [Content_Types].xml
-            const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-<Default Extension="xml" ContentType="application/xml"/>
-<Default Extension="bin" ContentType="application/vnd.openxmlformats-officedocument.presentationml.printerSettings"/>
-<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
-<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>
-<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
-<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
-<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
-<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
-<Override PartName="/ppt/presProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presProps+xml"/>
-<Override PartName="/ppt/viewProps.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.viewProps+xml"/>
-<Override PartName="/ppt/tableStyles.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.tableStyles+xml"/>
-${vocabList.map((_, i) => `<Override PartName="/ppt/slides/slide${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`).join('\n')}
-</Types>`;
-
-            // _rels/.rels
-            const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
-<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
-<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>
-</Relationships>`;
-
-            const basePresentationRels = [
-                { id: 'rId1', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster', target: 'slideMasters/slideMaster1.xml' },
-                { id: 'rId2', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme', target: 'theme/theme1.xml' },
-                { id: 'rId3', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/tableStyles', target: 'tableStyles.xml' },
-                { id: 'rId4', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/viewProps', target: 'viewProps.xml' },
-                { id: 'rId5', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps', target: 'presProps.xml' },
-                { id: 'rId6', type: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/printerSettings', target: 'printerSettings/printerSettings1.bin' }
-            ];
-            const baseRelCount = basePresentationRels.length;
-
-            // ppt/presentation.xml - 16:9比例
-            const presentation = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" saveSubsetFonts="1">
-<p:sldMasterIdLst>
-<p:sldMasterId id="2147483648" r:id="rId1"/>
-</p:sldMasterIdLst>
-<p:sldIdLst>
-${vocabList.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${baseRelCount + i + 1}"/>`).join('\n')}
-</p:sldIdLst>
-<p:sldSz cx="12192000" cy="6858000" type="screen16x9"/>
-<p:notesSz cx="6858000" cy="9144000"/>
-</p:presentation>`;
-
-            // ppt/_rels/presentation.xml.rels
-            let presentationRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-`;
-            basePresentationRels.forEach(rel => {
-                presentationRels += `<Relationship Id="${rel.id}" Type="${rel.type}" Target="${rel.target}"/>\n`;
-            });
-            vocabList.forEach((_, i) => {
-                const relId = baseRelCount + i + 1;
-                presentationRels += `<Relationship Id="rId${relId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${i + 1}.xml"/>\n`;
-            });
-            presentationRels += `</Relationships>`;
-
-            // theme1.xml - 简化的主题
-            const theme = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office Theme">
-<a:themeElements>
-<a:clrScheme name="Office">
-<a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>
-<a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>
-<a:dk2><a:srgbClr val="44546A"/></a:dk2>
-<a:lt2><a:srgbClr val="E7E6E6"/></a:lt2>
-<a:accent1><a:srgbClr val="4472C4"/></a:accent1>
-<a:accent2><a:srgbClr val="ED7D31"/></a:accent2>
-<a:accent3><a:srgbClr val="A5A5A5"/></a:accent3>
-<a:accent4><a:srgbClr val="FFC000"/></a:accent4>
-<a:accent5><a:srgbClr val="5B9BD5"/></a:accent5>
-<a:accent6><a:srgbClr val="70AD47"/></a:accent6>
-<a:hlink><a:srgbClr val="0563C1"/></a:hlink>
-<a:folHlink><a:srgbClr val="954F72"/></a:folHlink>
-</a:clrScheme>
-<a:fontScheme name="Office">
-<a:majorFont>
-<a:latin typeface="Calibri Light" panose="020F0302020204030204"/>
-<a:ea typeface=""/>
-<a:cs typeface=""/>
-</a:majorFont>
-<a:minorFont>
-<a:latin typeface="Calibri" panose="020F0502020204030204"/>
-<a:ea typeface=""/>
-<a:cs typeface=""/>
-</a:minorFont>
-</a:fontScheme>
-<a:fmtScheme name="Office">
-<a:fillStyleLst>
-<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
-</a:fillStyleLst>
-<a:lnStyleLst>
-<a:ln w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>
-</a:lnStyleLst>
-<a:effectStyleLst>
-<a:effectStyle><a:effectLst/></a:effectStyle>
-</a:effectStyleLst>
-<a:bgFillStyleLst>
-<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>
-</a:bgFillStyleLst>
-</a:fmtScheme>
-</a:themeElements>
-</a:theme>`;
-
-            // slideMaster1.xml
-            const slideMaster = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
-<p:cSld>
-<p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>
-<p:spTree>
-<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
-<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
-</p:spTree>
-</p:cSld>
-<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
-<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>
-</p:sldMaster>`;
-
-            // slideLayout1.xml
-            const slideLayout = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">
-<p:cSld name="Blank">
-<p:spTree>
-<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>
-<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>
-</p:spTree>
-</p:cSld>
-<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
-</p:sldLayout>`;
-
-            // 关系文件
-            const slideMasterRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
-<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
-</Relationships>`;
-
-            const slideLayoutRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
-</Relationships>`;
-
-            const coreProps = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-<dc:title>日语初级词汇 第${lessonNumber}课</dc:title>
-<dc:subject>词汇练习</dc:subject>
-<dc:creator>日语词汇PPT生成器</dc:creator>
-<cp:lastModifiedBy>日语词汇PPT生成器</cp:lastModifiedBy>
-<cp:revision>${vocabList.length}</cp:revision>
-<dcterms:created xsi:type="dcterms:W3CDTF">${isoDate}</dcterms:created>
-<dcterms:modified xsi:type="dcterms:W3CDTF">${isoDate}</dcterms:modified>
-</cp:coreProperties>`;
-
-            const appProps = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
-<Application>Microsoft PowerPoint</Application>
-<PresentationFormat>16:9</PresentationFormat>
-<Slides>${vocabList.length}</Slides>
-<Notes>0</Notes>
-<HiddenSlides>0</HiddenSlides>
-<MMClips>0</MMClips>
-<ScaleCrop>false</ScaleCrop>
-</Properties>`;
-
-            zip.file('[Content_Types].xml', contentTypes);
-            zip.file('_rels/.rels', rels);
-            zip.file('ppt/presentation.xml', presentation);
-            zip.file('ppt/_rels/presentation.xml.rels', presentationRels);
-            zip.file('ppt/theme/theme1.xml', theme);
-            zip.file('ppt/presProps.xml', PRES_PROPS_XML);
-            zip.file('ppt/viewProps.xml', VIEW_PROPS_XML);
-            zip.file('ppt/tableStyles.xml', TABLE_STYLES_XML);
-            zip.file('ppt/printerSettings/printerSettings1.bin', PRINTER_SETTINGS_BYTES);
-            zip.file('ppt/slideMasters/slideMaster1.xml', slideMaster);
-            zip.file('ppt/slideMasters/_rels/slideMaster1.xml.rels', slideMasterRels);
-            zip.file('ppt/slideLayouts/slideLayout1.xml', slideLayout);
-            zip.file('ppt/slideLayouts/_rels/slideLayout1.xml.rels', slideLayoutRels);
-            zip.file('docProps/core.xml', coreProps);
-            zip.file('docProps/app.xml', appProps);
-
-            // 生成每一页幻灯片
-            vocabList.forEach((vocab, index) => {
-                const slideXML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
-<p:cSld>
-<p:spTree>
-<p:nvGrpSpPr>
-<p:cNvPr id="1" name=""/>
-<p:cNvGrpSpPr/>
-<p:nvPr/>
-</p:nvGrpSpPr>
-<p:grpSpPr>
-<a:xfrm>
-<a:off x="0" y="0"/>
-<a:ext cx="0" cy="0"/>
-<a:chOff x="0" y="0"/>
-<a:chExt cx="0" cy="0"/>
-</a:xfrm>
-</p:grpSpPr>
-<p:sp>
-<p:nvSpPr>
-<p:cNvPr id="2" name="TextBox 1"/>
-<p:cNvSpPr txBox="1"/>
-<p:nvPr/>
-</p:nvSpPr>
-<p:spPr>
-<a:xfrm>
-<a:off x="609600" y="1524000"/>
-<a:ext cx="10972800" cy="3429000"/>
-</a:xfrm>
-<a:prstGeom prst="rect">
-<a:avLst/>
-</a:prstGeom>
-</p:spPr>
-<p:txBody>
-<a:bodyPr wrap="square" rtlCol="0" anchor="t"/>
-<a:lstStyle/>
-<a:p>
-<a:pPr algn="ctr"/>
-<a:r>
-<a:rPr lang="ja-JP" sz="${fontSize}" dirty="0" smtClean="0"/>
-<a:t>${vocab.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')}</a:t>
-</a:r>
-<a:endParaRPr lang="ja-JP"/>
-</a:p>
-</p:txBody>
-</p:sp>
-</p:spTree>
-</p:cSld>
-<p:clrMapOvr>
-<a:masterClrMapping/>
-</p:clrMapOvr>
-</p:sld>`;
-
-                const slideRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
-</Relationships>`;
-
-                zip.file(`ppt/slides/slide${index + 1}.xml`, slideXML);
-                zip.file(`ppt/slides/_rels/slide${index + 1}.xml.rels`, slideRels);
-            });
-
-            // 生成并下载
-            zip.generateAsync({type: "blob"}).then(function(content) {
-                saveAs(content, `日语初级词汇 第${lessonNumber}课.pptx`);
-                alert(`PPT已生成！\n共 ${vocabList.length} 页\n文件名：日语初级词汇 第${lessonNumber}课.pptx`);
-            });
-        }
-    </script>
+    <div class="actions">
+      <p class="offline">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/>
+        </svg>
+        仅在本机处理
+      </p>
+      <button id="download" class="download" type="button" disabled>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3V15M7 10L12 15L17 10M4 16V20H20V16"/>
+        </svg>下载 PPTX
+      </button>
+    </div>
+  </header>
+  <noscript>请在浏览器中启用 JavaScript，才能在本机预览和导出课件。</noscript>
+  <div class="workspace">
+    <section aria-labelledby="input-title" class="editor">
+      <div class="section-head">
+        <h2 id="input-title"><label for="vocabInput">词汇表</label></h2>
+        <div class="tools">
+          <button id="undo" type="button" hidden>恢复上次输入</button>
+          <button id="example" type="button">载入示例</button>
+        </div>
+      </div>
+      <textarea id="vocabInput" spellcheck="false" autocapitalize="none" autocomplete="off"
+        aria-describedby="format count" placeholder="例如　うみ（海）〔名〕 海洋"></textarea>
+      <div class="editor-foot">
+        <span role="status" id="count"></span>
+        <button id="clear" type="button" class="muted">清空</button>
+      </div>
+      <div id="errors" hidden></div>
+      <div id="format">
+        <p>按「假名（词形）〔词性〕 释义」填写，释义可省略。</p>
+        <p>也可复制表格中的读音、词形和释义列，用制表符分隔。</p>
+      </div>
+    </section>
+    <section class="preview" aria-labelledby="preview-title">
+      <div class="section-head">
+        <h2 id="preview-title">课件预览</h2>
+        <div class="paging" aria-label="切换预览页" role="group">
+          <button id="prev" type="button" aria-label="上一页" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5L8 12L15 19"/></svg>
+          </button>
+          <span id="page" aria-live="polite">0 / 0</span>
+          <button id="next" type="button" aria-label="下一页" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L16 12L9 19"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="sheet" tabindex="0" role="group" aria-label="幻灯片预览，可使用左右方向键翻页"></div>
+      <div id="jump-list" role="group" aria-label="按词条查看幻灯片"></div>
+      <div id="options" role="group" aria-label="课件设置">
+        <div class="settings">
+          <label for="lessonNumber">课次
+            <input id="lessonNumber" type="number" min="1" max="9999" step="1" value="1" inputmode="numeric">
+          </label>
+          <label for="fontSize">字号（pt）
+            <input id="fontSize" type="number" min="20" max="80" step="1" value="54" inputmode="numeric">
+          </label>
+          <label for="mode">版式
+            <select id="mode">
+              <option value="stacked">读音在上</option>
+              <option value="inline">读音同行</option>
+            </select>
+          </label>
+          <label class="check"><input id="gloss" type="checkbox" checked>显示释义</label>
+        </div>
+        <div class="lower">
+          <span id="adjust"></span>
+          <button id="legacy" type="button">使用原版排法</button>
+        </div>
+      </div>
+      <p id="warning" role="alert" hidden></p>
+    </section>
+  </div>
+  <footer>
+    <p id="result" role="status"></p>
+    <p>文字可在演示软件中编辑。关闭页面后不会保留输入。</p>
+  </footer>
+</main>
 </body>
 </html>
